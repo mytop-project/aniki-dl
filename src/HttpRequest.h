@@ -83,6 +83,14 @@ private:
   // bytes and it is also true if it is used via HTTP proxy.
   int64_t endOffsetOverride_;
 
+  // aniki-dl: this download is the bytes [byteRangeStart_,
+  // byteRangeStart_ + byteRangeLength_) of the remote entity
+  // (--byte-range). Every request asks for its part of that range, and
+  // the download's own length is the range's. 0 length: the whole
+  // entity, as upstream.
+  int64_t byteRangeStart_;
+  int64_t byteRangeLength_;
+
   std::vector<std::string> headers_;
 
   std::string userAgent_;
@@ -219,6 +227,16 @@ public:
   bool acceptGZip() const { return acceptGzip_; }
 
   void setEndOffsetOverride(int64_t offset) { endOffsetOverride_ = offset; }
+
+  void setByteRange(int64_t start, int64_t length)
+  {
+    byteRangeStart_ = start;
+    byteRangeLength_ = length;
+  }
+
+  bool hasByteRange() const { return byteRangeLength_ > 0; }
+
+  int64_t getByteRangeLength() const { return byteRangeLength_; }
 
   void setIfModifiedSinceHeader(std::string value);
 

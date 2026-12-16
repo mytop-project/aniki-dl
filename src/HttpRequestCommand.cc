@@ -58,6 +58,7 @@
 #include "Logger.h"
 #include "LogFactory.h"
 #include "fmt.h"
+#include "DlAbortEx.h"
 #include "SocketRecvBuffer.h"
 
 namespace aria2 {
@@ -115,6 +116,19 @@ createHttpRequest(const std::shared_ptr<Request>& req,
   }
   if (endOffset > 0) {
     httpRequest->setEndOffsetOverride(endOffset);
+  }
+  const auto& byteRange = option->get(PREF_BYTE_RANGE);
+  if (!byteRange.empty()) {
+    auto dash = byteRange.find('-');
+    int64_t first, last;
+    if (dash == std::string::npos ||
+        !util::parseLLIntNoThrow(first, byteRange.substr(0, dash)) ||
+        !util::parseLLIntNoThrow(last, byteRange.substr(dash + 1)) ||
+        first < 0 || last < first) {
+      throw DL_ABORT_EX2(fmt("Bad byte-range %s", byteRange.c_str()),
+                         error_code::OPTION_ERROR);
+    }
+    httpRequest->setByteRange(first, last - first + 1);
   }
   return httpRequest;
 }

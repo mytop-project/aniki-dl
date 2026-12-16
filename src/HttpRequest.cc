@@ -63,6 +63,8 @@ HttpRequest::HttpRequest()
       authConfigFactory_(nullptr),
       option_(nullptr),
       endOffsetOverride_(0),
+      byteRangeStart_(0),
+      byteRangeLength_(0),
       userAgent_(USER_AGENT),
       contentEncodingEnabled_(true),
       acceptMetalink_(false),
@@ -87,14 +89,26 @@ void HttpRequest::setRequest(std::shared_ptr<Request> request)
 int64_t HttpRequest::getStartByte() const
 {
   if (!segment_) {
-    return 0;
+    return byteRangeStart_;
   }
 
-  return fileEntry_->gtoloff(segment_->getPositionToWrite());
+  return byteRangeStart_ + fileEntry_->gtoloff(segment_->getPositionToWrite());
 }
 
 int64_t HttpRequest::getEndByte() const
 {
+  if (hasByteRange()) {
+    // Always the range's end, or the end of this request's part of it.
+    int64_t end = byteRangeLength_ - 1;
+    if (segment_ && request_ && request_->isPipeliningEnabled()) {
+      end = std::min(end, fileEntry_->gtoloff(segment_->getPosition() +
+                                              segment_->getLength() - 1));
+    }
+    else if (endOffsetOverride_ > 0) {
+      end = std::min(end, endOffsetOverride_ - 1);
+    }
+    return byteRangeStart_ + end;
+  }
   if (!segment_ || !request_) {
     return 0;
   }
@@ -120,6 +134,10 @@ Range HttpRequest::getRange() const
 
 bool HttpRequest::isRangeSatisfied(const Range& range) const
 {
+  if (hasByteRange()) {
+    // Exactly the bytes asked for; the entity's length is the server's.
+    return getStartByte() == range.startByte && getEndByte() == range.endByte;
+  }
   if (!segment_) {
     return true;
   }
@@ -198,9 +216,17 @@ std::string HttpRequest::createRequest()
   if (!request_->isKeepAliveEnabled() && !request_->isPipeliningEnabled()) {
     builtinHds.emplace_back("Connection:", "close");
   }
-  if (segment_ && segment_->getLength() > 0 &&
-      (request_->isPipeliningEnabled() || getStartByte() > 0 ||
-       getEndByte() > 0)) {
+  if (hasByteRange()) {
+    // The first request has no segment yet; a range is asked for anyway.
+    std::string rangeHeader = "bytes=";
+    rangeHeader += util::itos(getStartByte());
+    rangeHeader += '-';
+    rangeHeader += util::itos(getEndByte());
+    builtinHds.emplace_back("Range:", rangeHeader);
+  }
+  else if (segment_ && segment_->getLength() > 0 &&
+           (request_->isPipeliningEnabled() || getStartByte() > 0 ||
+            getEndByte() > 0)) {
     std::string rangeHeader = "bytes=";
     rangeHeader += util::uitos(getStartByte());
     rangeHeader += '-';

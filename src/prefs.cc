@@ -182,6 +182,7 @@ PrefPtr PREF_SPLIT = makePref("split");
 PrefPtr PREF_DAEMON = makePref("daemon");
 // value: a string
 PrefPtr PREF_REFERER = makePref("referer");
+PrefPtr PREF_BYTE_RANGE = makePref("byte-range");
 // value: 1*digit
 PrefPtr PREF_LOWEST_SPEED_LIMIT = makePref("lowest-speed-limit");
 // value: 1*digit

@@ -1188,6 +1188,19 @@ std::vector<OptionHandler*> OptionHandlerFactory::createOptionHandlers()
     handlers.push_back(op);
   }
   {
+    // aniki-dl: one download per option set, never a session default.
+    OptionHandler* op(new DefaultOptionHandler(
+        PREF_BYTE_RANGE,
+        "The bytes START-END (inclusive) of the remote file are this download:"
+        " each request asks for its part of them, only a 206 answer with"
+        " exactly those bytes is taken, and the downloaded file is their"
+        " length. HTTP(S) only.",
+        NO_DEFAULT_VALUE, "START-END"));
+    op->addTag(TAG_HTTP);
+    op->setInitialOption(true);
+    handlers.push_back(op);
+  }
+  {
     OptionHandler* op(new LocalFilePathOptionHandler(
         PREF_SAVE_COOKIES, TEXT_SAVE_COOKIES, NO_DEFAULT_VALUE,
         /* acceptStdin = */ false, 0, /* mustExist = */ false));

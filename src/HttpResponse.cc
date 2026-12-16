@@ -74,6 +74,22 @@ void HttpResponse::validateResponse() const
   switch (statusCode) {
   case 200: // OK
   case 206: // Partial Content
+    if (httpRequest_->hasByteRange()) {
+      // A server that sends the whole entity, or another part of it, would
+      // write the wrong bytes: only the range asked for is taken.
+      auto responseRange = httpHeader_->getRange();
+      if (statusCode != 206 ||
+          httpHeader_->defined(HttpHeader::TRANSFER_ENCODING) ||
+          !httpRequest_->isRangeSatisfied(responseRange)) {
+        throw DL_ABORT_EX2(
+            fmt(EX_INVALID_RANGE_HEADER, httpRequest_->getStartByte(),
+                httpRequest_->getEndByte(), httpRequest_->getEntityLength(),
+                responseRange.startByte, responseRange.endByte,
+                responseRange.entityLength),
+            error_code::CANNOT_RESUME);
+      }
+      return;
+    }
     if (!httpHeader_->defined(HttpHeader::TRANSFER_ENCODING)) {
       // compare the received range against the requested range
       auto responseRange = httpHeader_->getRange();
@@ -234,6 +250,10 @@ int64_t HttpResponse::getEntityLength() const
 {
   if (!httpHeader_) {
     return 0;
+  }
+  if (httpRequest_ && httpRequest_->hasByteRange()) {
+    // The download is the range, not the whole remote entity.
+    return httpRequest_->getByteRangeLength();
   }
 
   return httpHeader_->getRange().entityLength;

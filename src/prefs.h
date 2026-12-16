@@ -139,6 +139,8 @@ extern PrefPtr PREF_SPLIT;
 extern PrefPtr PREF_DAEMON;
 // value: a string
 extern PrefPtr PREF_REFERER;
+// aniki-dl: START-END, the bytes of the remote file this download is
+extern PrefPtr PREF_BYTE_RANGE;
 // value: 1*digit
 extern PrefPtr PREF_LOWEST_SPEED_LIMIT;
 // value: 1*digit
