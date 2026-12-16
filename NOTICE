@@ -1,0 +1,42 @@
+aniki-dl
+========
+
+aniki-dl is a modified version of aria2 1.37.0, maintained by Onii Mediaworks.
+It is an independent project. It is not aria2, it is not made, reviewed,
+supported or endorsed by the aria2 project or its authors, and the aria2
+project is not responsible for anything in it.
+
+Credit
+------
+
+aria2 is Copyright (C) 2006 Tatsuhiro Tsujikawa and the contributors
+named in AUTHORS. aniki-dl exists because of their work. The history of this
+repository includes aria2's own, with its authors and dates unchanged.
+Upstream: https://github.com/aria2/aria2 (release-1.37.0 is where this
+project's `droidtop` branch starts).
+
+License
+-------
+
+aria2 is licensed under the GNU General Public License, version 2 or (at your
+option) any later version, with the additional permission to link with OpenSSL
+given in LICENSE.OpenSSL. aniki-dl keeps that license for all of aria2's code
+and for our changes to it. COPYING, LICENSE.OpenSSL and AUTHORS are
+upstream's and are kept as they are.
+
+Changes (GPL section 2a)
+------------------------
+
+Every change to aria2's files is a commit in this repository; `git log
+release-1.37.0..droidtop` lists them with their authors and dates. Changed
+source files carry a comment beginning "aniki-dl:" at the change. In short:
+
+- --byte-range: one download as a range of a remote HTTP(S) file.
+
+Names
+-----
+
+"aria2" is the name of upstream's project. The library, the executable and the
+identifiers in this source are still upstream's (libaria2, aria2c, aria2::);
+they are kept for now so that our changes stay small to review. They do not
+mean that this is upstream's software.
