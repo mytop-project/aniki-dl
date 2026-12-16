@@ -12,9 +12,9 @@ ours. **Do not report problems with aniki-dl to aria2.** Report them here.
 ## Credit
 
 All of the download engine here is the work of aria2's authors, led by Tatsuhiro Tsujikawa
-([AUTHORS](AUTHORS)), who made something good and gave it away under the GPL. This repository keeps
+([AUTHORS](../AUTHORS)), who made something good and gave it away under the GPL. This repository keeps
 aria2's history, authors and license. Upstream's own README is kept as
-[README.aria2.rst](README.aria2.rst). See [NOTICE](NOTICE).
+[README.rst](../README.rst). See [NOTICE](../NOTICE).
 
 ## What is different
 
@@ -33,5 +33,5 @@ one transfer library.
 
 ## Licence
 
-GPL-2.0-or-later, with the OpenSSL linking exception in [LICENSE.OpenSSL](LICENSE.OpenSSL), as
-aria2. See [COPYING](COPYING) and [NOTICE](NOTICE).
+GPL-2.0-or-later, with the OpenSSL linking exception in [LICENSE.OpenSSL](../LICENSE.OpenSSL), as
+aria2. See [COPYING](../COPYING) and [NOTICE](../NOTICE).
