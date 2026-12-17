@@ -1,0 +1,35 @@
+# Weekly: say so in an issue when upstream aria2 has commits or a release that droidtop has not merged.
+# It opens an issue and nothing else; merging is a person's (or a session's) decision, as a merge commit.
+name: Upstream watch
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: droidtop
+          fetch-depth: 0
+      - name: Compare with upstream aria2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git remote add upstream https://github.com/aria2/aria2.git
+          git fetch --quiet --tags upstream master
+          behind=$(git rev-list --count HEAD..upstream/master)
+          newest=$(git ls-remote --tags --refs upstream 'release-*' | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          merged_tag=$(git tag --merged HEAD 'release-*' | sort -V | tail -1)
+          echo "behind=$behind newest=$newest merged_tag=$merged_tag"
+          [ "$behind" -gt 0 ] || [ "$newest" != "$merged_tag" ] || exit 0
+          title="Upstream aria2 has changes droidtop has not merged"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          [ -z "$open" ] || exit 0   # one open issue at a time; it is not repeated every week
+          base=$(git merge-base HEAD upstream/master)
+          body=$(printf '%s commits on upstream master are not in droidtop. Newest upstream release tag: %s (newest one droidtop contains: %s).\n\nLog: https://github.com/aria2/aria2/compare/%s...master\n\nMerge with a merge commit, then update vendor/aniki-dl in mytop-android.' "$behind" "$newest" "${merged_tag:-none}" "$base")
+          gh issue create --title "$title" --body "$body"
