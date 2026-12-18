@@ -100,3 +100,6 @@ jobs:
     - name: Build aria2
       run: |
         make -j"$(nproc 2> /dev/null || sysctl -n hw.ncpu)" check
+    - name: Show the test log when the tests failed
+      if: failure()
+      run: cat test/test-suite.log || true
