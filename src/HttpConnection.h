@@ -40,6 +40,7 @@
 #include <string>
 #include <deque>
 #include <memory>
+#include <vector>
 
 #include "SocketBuffer.h"
 #include "Command.h"
@@ -128,6 +129,9 @@ public:
   bool sendBufferIsEmpty() const;
 
   void sendPendingData();
+
+  // aniki-dl: queues a piece of an upload body and sends what it can
+  void sendBody(std::vector<unsigned char> bytes);
 
   const std::shared_ptr<SocketRecvBuffer>& getSocketRecvBuffer() const
   {

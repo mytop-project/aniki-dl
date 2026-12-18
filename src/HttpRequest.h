@@ -91,6 +91,8 @@ private:
   int64_t byteRangeStart_;
   int64_t byteRangeLength_;
 
+  int64_t uploadLength_ = -1;
+
   std::vector<std::string> headers_;
 
   std::string userAgent_;
@@ -235,6 +237,13 @@ public:
   }
 
   bool hasByteRange() const { return byteRangeLength_ > 0; }
+
+  // aniki-dl: an upload sends a local file of this many bytes as the body
+  void setUploadLength(int64_t length) { uploadLength_ = length; }
+
+  bool isUpload() const { return uploadLength_ >= 0; }
+
+  int64_t getUploadLength() const { return uploadLength_; }
 
   int64_t getByteRangeLength() const { return byteRangeLength_; }
 

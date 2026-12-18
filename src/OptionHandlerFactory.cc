@@ -1199,6 +1199,28 @@ std::vector<OptionHandler*> OptionHandlerFactory::createOptionHandlers()
     handlers.push_back(op);
   }
   {
+    // aniki-dl: an upload is a transfer in the other direction.
+    OptionHandler* op(new ParameterOptionHandler(
+        PREF_UPLOAD_METHOD,
+        "Send the file named by --upload-file as the raw body of an HTTP(S)"
+        " request with this method (no multipart). Any 2xx answer is success;"
+        " its body is saved as this download's file. A failed upload is sent"
+        " again from the start. Redirects are not followed.",
+        NO_DEFAULT_VALUE, {"PUT", "POST"}));
+    op->addTag(TAG_HTTP);
+    op->setInitialOption(true);
+    handlers.push_back(op);
+  }
+  {
+    OptionHandler* op(new LocalFilePathOptionHandler(
+        PREF_UPLOAD_FILE,
+        "The local file sent as the body of an upload (see --upload-method).",
+        NO_DEFAULT_VALUE, false, 0));
+    op->addTag(TAG_HTTP);
+    op->setInitialOption(true);
+    handlers.push_back(op);
+  }
+  {
     OptionHandler* op(new LocalFilePathOptionHandler(
         PREF_SAVE_COOKIES, TEXT_SAVE_COOKIES, NO_DEFAULT_VALUE,
         /* acceptStdin = */ false, 0, /* mustExist = */ false));

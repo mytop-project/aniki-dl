@@ -141,6 +141,10 @@ extern PrefPtr PREF_DAEMON;
 extern PrefPtr PREF_REFERER;
 // aniki-dl: START-END, the bytes of the remote file this download is
 extern PrefPtr PREF_BYTE_RANGE;
+// aniki-dl: PUT or POST: this transfer sends upload-file as the request body
+extern PrefPtr PREF_UPLOAD_METHOD;
+// aniki-dl: the local file sent as the raw request body of an upload
+extern PrefPtr PREF_UPLOAD_FILE;
 // value: 1*digit
 extern PrefPtr PREF_LOWEST_SPEED_LIMIT;
 // value: 1*digit

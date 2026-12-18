@@ -71,6 +71,15 @@ HttpResponse::HttpResponse() : cuid_{0} {}
 void HttpResponse::validateResponse() const
 {
   int statusCode = getStatusCode();
+  if (httpRequest_->isUpload()) {
+    // aniki-dl: any 2xx answer means the upload is done; a redirect would send
+    // the body again to somewhere else, so it is not followed.
+    if (statusCode / 100 == 2 || statusCode >= 400) {
+      return;
+    }
+    throw DL_ABORT_EX2(fmt("Unexpected status %d for an upload", statusCode),
+                       error_code::HTTP_PROTOCOL_ERROR);
+  }
   switch (statusCode) {
   case 200: // OK
   case 206: // Partial Content

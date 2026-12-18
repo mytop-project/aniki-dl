@@ -86,8 +86,11 @@ bool CreateRequestCommand::executeInternal()
                                  // Don't use HEAD request when file
                                  // size is known.
                                  // Use HEAD for dry-run mode.
-                                 (getFileEntry()->getLength() == 0 &&
-                                  getOption()->getAsBool(PREF_USE_HEAD)) ||
+                                 // aniki-dl: an upload is PUT or POST.
+                                 !getOption()->get(PREF_UPLOAD_METHOD).empty()
+                                     ? getOption()->get(PREF_UPLOAD_METHOD)
+                                 : (getFileEntry()->getLength() == 0 &&
+                                    getOption()->getAsBool(PREF_USE_HEAD)) ||
                                          getOption()->getAsBool(PREF_DRY_RUN)
                                      ? Request::METHOD_HEAD
                                      : Request::METHOD_GET));

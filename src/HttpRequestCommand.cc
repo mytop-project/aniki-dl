@@ -35,6 +35,7 @@
 #include "HttpRequestCommand.h"
 
 #include <algorithm>
+#include <vector>
 
 #include "Request.h"
 #include "DownloadEngine.h"
@@ -60,6 +61,7 @@
 #include "fmt.h"
 #include "DlAbortEx.h"
 #include "SocketRecvBuffer.h"
+#include "File.h"
 
 namespace aria2 {
 
@@ -130,6 +132,16 @@ createHttpRequest(const std::shared_ptr<Request>& req,
     }
     httpRequest->setByteRange(first, last - first + 1);
   }
+  const auto& uploadFile = option->get(PREF_UPLOAD_FILE);
+  if (!option->get(PREF_UPLOAD_METHOD).empty()) {
+    File f(uploadFile);
+    if (uploadFile.empty() || !f.isFile()) {
+      throw DL_ABORT_EX2(
+          fmt("The upload file %s is not a file", uploadFile.c_str()),
+          error_code::OPTION_ERROR);
+    }
+    httpRequest->setUploadLength(f.size());
+  }
   return httpRequest;
 }
 } // namespace
@@ -137,7 +149,9 @@ createHttpRequest(const std::shared_ptr<Request>& req,
 bool HttpRequestCommand::executeInternal()
 {
   // socket->setBlockingMode();
-  if (httpConnection_->sendBufferIsEmpty()) {
+  // aniki-dl: once an upload's request is queued, the buffer draining only
+  // means the next piece of its body is due, not that the request is sent again.
+  if (httpConnection_->sendBufferIsEmpty() && uploadLeft_ < 0) {
 #ifdef ENABLE_SSL
     if (getRequest()->getProtocol() == "https") {
       if (!getSocket()->tlsConnect(getRequest()->getHost())) {
@@ -211,7 +225,31 @@ bool HttpRequestCommand::executeInternal()
   else {
     httpConnection_->sendPendingData();
   }
-  if (httpConnection_->sendBufferIsEmpty()) {
+  if (!getOption()->get(PREF_UPLOAD_METHOD).empty()) {
+    if (uploadLeft_ < 0) {
+      // The request line and headers are queued: the body follows them.
+      const auto& path = getOption()->get(PREF_UPLOAD_FILE);
+      uploadIn_.open(path, std::ios::in | std::ios::binary);
+      if (!uploadIn_) {
+        throw DL_ABORT_EX2(fmt("Cannot open the upload file %s", path.c_str()),
+                           error_code::FILE_OPEN_ERROR);
+      }
+      uploadLeft_ = File(path).size();
+    }
+    if (uploadLeft_ > 0 && httpConnection_->sendBufferIsEmpty()) {
+      std::vector<unsigned char> piece(
+          static_cast<size_t>(std::min<int64_t>(uploadLeft_, 256_k)));
+      uploadIn_.read(reinterpret_cast<char*>(piece.data()), piece.size());
+      if (static_cast<size_t>(uploadIn_.gcount()) != piece.size()) {
+        throw DL_ABORT_EX2("The upload file ended before its length",
+                           error_code::FILE_IO_ERROR);
+      }
+      uploadLeft_ -= piece.size();
+      getRequestGroup()->getDownloadContext()->updateUploadLength(piece.size());
+      httpConnection_->sendBody(std::move(piece));
+    }
+  }
+  if (httpConnection_->sendBufferIsEmpty() && uploadLeft_ <= 0) {
     getDownloadEngine()->addCommand(make_unique<HttpResponseCommand>(
         getCuid(), getRequest(), getFileEntry(), getRequestGroup(),
         httpConnection_, getDownloadEngine(), getSocket()));

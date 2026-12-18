@@ -253,6 +253,9 @@ std::string HttpRequest::createRequest()
     val += base64::encode(std::begin(authText), std::end(authText));
     builtinHds.emplace_back("Authorization:", val);
   }
+  if (isUpload()) {
+    builtinHds.emplace_back("Content-Length:", util::itos(uploadLength_));
+  }
   if (!request_->getReferer().empty()) {
     builtinHds.emplace_back("Referer:", request_->getReferer());
   }

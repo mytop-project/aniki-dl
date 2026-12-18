@@ -30,6 +30,7 @@ class HttpRequestTest : public CppUnit::TestFixture {
   CPPUNIT_TEST(testCreateRequest_with_cookie);
   CPPUNIT_TEST(testCreateRequest_query);
   CPPUNIT_TEST(testCreateRequest_head);
+  CPPUNIT_TEST(testCreateRequest_upload);
   CPPUNIT_TEST(testCreateRequest_ipv6LiteralAddr);
   CPPUNIT_TEST(testCreateRequest_endOffsetOverride);
   CPPUNIT_TEST(testCreateRequest_wantDigest);
@@ -61,6 +62,7 @@ public:
   void testCreateRequest_with_cookie();
   void testCreateRequest_query();
   void testCreateRequest_head();
+  void testCreateRequest_upload();
   void testCreateRequest_ipv6LiteralAddr();
   void testCreateRequest_endOffsetOverride();
   void testCreateRequest_wantDigest();
@@ -548,6 +550,33 @@ void HttpRequestTest::testCreateRequest_head()
   CPPUNIT_ASSERT(getline(result, line));
   line = util::strip(line);
   CPPUNIT_ASSERT_EQUAL(std::string("HEAD /aria2-1.0.0.tar.bz2 HTTP/1.1"), line);
+}
+
+// aniki-dl: an upload is a PUT or POST of a local file as the raw body: the
+// request says how long that body is and asks for no range.
+void HttpRequestTest::testCreateRequest_upload()
+{
+  for (const char* method : {"PUT", "POST"}) {
+    auto request = std::make_shared<Request>();
+    request->setMethod(method);
+    request->setUri("https://localhost/save/1");
+
+    HttpRequest httpRequest;
+    httpRequest.setRequest(request);
+    httpRequest.setAuthConfigFactory(authConfigFactory_.get());
+    httpRequest.setOption(option_.get());
+    httpRequest.setUploadLength(12345);
+    CPPUNIT_ASSERT(httpRequest.isUpload());
+
+    auto text = httpRequest.createRequest();
+    CPPUNIT_ASSERT_EQUAL(std::string(method) + " /save/1 HTTP/1.1\r\n",
+                         text.substr(0, text.find("\r\n") + 2));
+    CPPUNIT_ASSERT(text.find("\r\nContent-Length: 12345\r\n") !=
+                   std::string::npos);
+    CPPUNIT_ASSERT(text.find("Range:") == std::string::npos);
+  }
+  HttpRequest download;
+  CPPUNIT_ASSERT(!download.isUpload());
 }
 
 void HttpRequestTest::testCreateRequest_endOffsetOverride()

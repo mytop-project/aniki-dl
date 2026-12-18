@@ -37,6 +37,8 @@
 
 #include "AbstractCommand.h"
 
+#include <fstream>
+
 namespace aria2 {
 
 class HttpConnection;
@@ -53,6 +55,12 @@ private:
   std::shared_ptr<Request> proxyRequest_;
 
   std::shared_ptr<HttpConnection> httpConnection_;
+
+  // aniki-dl: an upload's body, read a piece at a time as the socket drains,
+  // so the file is never held whole in memory. uploadLeft_ is -1 for a
+  // download, else the bytes of upload-file not yet queued.
+  std::ifstream uploadIn_;
+  int64_t uploadLeft_ = -1;
 
 protected:
   virtual bool executeInternal() CXX11_OVERRIDE;

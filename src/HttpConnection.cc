@@ -200,4 +200,10 @@ bool HttpConnection::sendBufferIsEmpty() const
 
 void HttpConnection::sendPendingData() { socketBuffer_.send(); }
 
+void HttpConnection::sendBody(std::vector<unsigned char> bytes)
+{
+  socketBuffer_.pushBytes(std::move(bytes));
+  socketBuffer_.send();
+}
+
 } // namespace aria2

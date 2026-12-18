@@ -183,6 +183,8 @@ PrefPtr PREF_DAEMON = makePref("daemon");
 // value: a string
 PrefPtr PREF_REFERER = makePref("referer");
 PrefPtr PREF_BYTE_RANGE = makePref("byte-range");
+PrefPtr PREF_UPLOAD_METHOD = makePref("upload-method");
+PrefPtr PREF_UPLOAD_FILE = makePref("upload-file");
 // value: 1*digit
 PrefPtr PREF_LOWEST_SPEED_LIMIT = makePref("lowest-speed-limit");
 // value: 1*digit
