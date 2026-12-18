@@ -71,7 +71,7 @@ HttpResponse::HttpResponse() : cuid_{0} {}
 void HttpResponse::validateResponse() const
 {
   int statusCode = getStatusCode();
-  if (httpRequest_->isUpload()) {
+  if (httpRequest_ && httpRequest_->isUpload()) {
     // aniki-dl: any 2xx answer means the upload is done; a redirect would send
     // the body again to somewhere else, so it is not followed.
     if (statusCode / 100 == 2 || statusCode >= 400) {
