@@ -18,17 +18,19 @@ aria2's history, authors and license. Upstream's own README is kept as
 
 ## What is different
 
-Every change is a commit on the `droidtop` branch since `release-1.37.0`
-(`git log release-1.37.0..droidtop`). Today:
+Every change is a commit on the `develop` branch since `release-1.37.0`
+(`git log release-1.37.0..develop`). Today:
 
 - `--byte-range=START-END`: one download as a range of a remote HTTP(S) file.
 
-Next: sending a local file to an HTTP(S) server (PUT and POST), so that fetching and sending are
-one transfer library.
+- `--upload-method=PUT|POST` with `--upload-file=PATH`: send a raw HTTP(S) request body.
+
+See the [API specification](../docs/API.md) for library, command and RPC behavior.
 
 ## Branches
 
-- `droidtop`: our branch, the default. Builds and tests run in CI.
+- `develop`: the default branch. Builds and tests run in CI.
+- `droidtop`: retained for existing references.
 - `master`: a mirror of upstream's `master`, never changed here.
 
 ## Licence
