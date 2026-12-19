@@ -45,6 +45,9 @@ jobs:
       run: |
         brew install cppunit gettext openssl libssh2 c-ares sqlite3 \
           autoconf automake pkg-config libtool
+    - name: Route local peer discovery tests over loopback
+      if: runner.os == 'macOS'
+      run: sudo route -n add -host 239.192.152.143 -interface lo0
     - name: Setup clang (Linux)
       if: runner.os == 'Linux' && matrix.compiler == 'clang'
       run: |
@@ -90,7 +93,7 @@ jobs:
     - name: Configure autotools (Linux, openssl)
       if: runner.os == 'Linux' && matrix.crypto == 'openssl'
       run: |
-        ./configure --without-gnutls --with-openssl $FEATURE_FLAGS
+        ./configure --enable-libaria2 --without-gnutls --with-openssl $FEATURE_FLAGS
     - name: Configure autotools (macOS)
       if: runner.os == 'macOS'
       run: |
